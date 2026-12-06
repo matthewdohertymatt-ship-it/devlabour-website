@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   title: "DevLabour – Labour hire across Sydney and FIFO sites",
   description:
     "General labourers, skilled trades, plant operators and FIFO crews for construction, civil and mining projects across Sydney and regional NSW.",
+  // TODO: remove before launch. Keeps the draft out of search engines while placeholders are in.
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
