@@ -308,14 +308,18 @@ export function FaqList() {
       {faq.items.map((f, i) => {
         const isOpen = i === active;
         return (
-          <div key={f.q} className={`faq-item reveal ${isOpen ? "is-open" : ""}`}>
-            <button aria-expanded={isOpen} onClick={() => setActive(isOpen ? -1 : i)}>
-              <span>{f.q}</span>
-              <Plus className="toggle" />
-            </button>
-            <div className="collapse">
-              <div>
-                <p>{f.a}</p>
+          // "reveal" sits on a wrapper: React rewrites this item's className when it opens,
+          // which would wipe the "is-visible" class the scroll observer adds and fade it out.
+          <div key={f.q} className="reveal">
+            <div className={`faq-item ${isOpen ? "is-open" : ""}`}>
+              <button aria-expanded={isOpen} onClick={() => setActive(isOpen ? -1 : i)}>
+                <span>{f.q}</span>
+                <Plus className="toggle" />
+              </button>
+              <div className="collapse">
+                <div>
+                  <p>{f.a}</p>
+                </div>
               </div>
             </div>
           </div>
