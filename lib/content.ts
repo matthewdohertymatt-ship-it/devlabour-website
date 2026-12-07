@@ -38,6 +38,10 @@ export const hero = {
   review: "“Called on a Monday, had six labourers on site Tuesday morning. Tickets sorted, PPE on, ready to work.”",
 };
 
+// About us photo strip: how fast it slides on its own, in pixels per second.
+// 30 is a gentle drift. Try 20 for slower or 60 for faster. Set to 0 to turn auto-scroll off.
+export const ABOUT_CAROUSEL_SPEED = 30;
+
 export const about = {
   badge: "About us",
   title: "Labour hire built by people who know the site",

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, HardHat, Plus, Quote, ServiceIcon } from "./icons";
-import { nav, services, faq, work, site } from "@/lib/content";
+import { nav, services, faq, work, site, ABOUT_CAROUSEL_SPEED } from "@/lib/content";
 
 /* Fades in every .reveal element as it scrolls into view */
 export function RevealObserver() {
@@ -24,6 +24,95 @@ export function RevealObserver() {
     return () => io.disconnect();
   }, []);
   return null;
+}
+
+/* About us photo strip: drifts on its own, can be swiped or dragged, and has arrow buttons on larger screens.
+   Speed is set by ABOUT_CAROUSEL_SPEED in lib/content.ts. */
+export function AboutCarousel({ images }: { images: { src: string; alt: string }[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const paused = useRef(false);
+  const resumeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  // pause while the user is interacting, then pick up again after a short break
+  const pause = (resumeAfter = 2500) => {
+    paused.current = true;
+    clearTimeout(resumeTimer.current);
+    if (resumeAfter > 0) resumeTimer.current = setTimeout(() => (paused.current = false), resumeAfter);
+  };
+  const resume = () => {
+    clearTimeout(resumeTimer.current);
+    resumeTimer.current = setTimeout(() => (paused.current = false), 1500);
+  };
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    let last = performance.now();
+    let pos = el.scrollLeft;
+    const tick = (t: number) => {
+      const dt = Math.min(64, t - last);
+      last = t;
+      const half = el.scrollWidth / 2;
+      if (!paused.current && !reduced && ABOUT_CAROUSEL_SPEED > 0) {
+        pos += (ABOUT_CAROUSEL_SPEED * dt) / 1000;
+        if (pos >= half) pos -= half;
+        el.scrollLeft = pos;
+      } else {
+        pos = el.scrollLeft;
+      }
+      // keep the loop seamless when the user scrolls past either end
+      if (el.scrollLeft >= half) {
+        el.scrollLeft -= half;
+        pos = el.scrollLeft;
+      } else if (el.scrollLeft <= 0 && paused.current) {
+        el.scrollLeft += half;
+        pos = el.scrollLeft;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(resumeTimer.current);
+    };
+  }, []);
+
+  const step = (dir: 1 | -1) => {
+    const el = ref.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>(".about-img");
+    const gap = 30;
+    pause(4000);
+    el.scrollBy({ left: dir * ((card?.offsetWidth ?? 300) + gap), behavior: "smooth" });
+  };
+
+  return (
+    <div className="about-carousel">
+      <div
+        ref={ref}
+        className="about-scroller"
+        onPointerEnter={(e) => e.pointerType === "mouse" && pause(0)}
+        onPointerLeave={(e) => e.pointerType === "mouse" && resume()}
+        onTouchStart={() => pause(0)}
+        onTouchEnd={() => resume()}
+        onWheel={() => pause()}
+      >
+        {[...images, ...images].map((img, i) => (
+          <div className="about-img" key={i} aria-hidden={i >= images.length}>
+            <Image src={img.src} alt={i < images.length ? img.alt : ""} fill sizes="(max-width: 700px) 70vw, 30vw" />
+          </div>
+        ))}
+      </div>
+      <button className="carousel-btn prev" aria-label="Previous photo" onClick={() => step(-1)}>
+        <ArrowUpRight style={{ transform: "rotate(-135deg)" }} />
+      </button>
+      <button className="carousel-btn next" aria-label="Next photo" onClick={() => step(1)}>
+        <ArrowUpRight style={{ transform: "rotate(45deg)" }} />
+      </button>
+    </div>
+  );
 }
 
 /* Number that counts up when it becomes visible */

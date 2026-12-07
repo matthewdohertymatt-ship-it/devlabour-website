@@ -8,6 +8,7 @@ import {
   CtaButton,
   FaqList,
   HeroNav,
+  AboutCarousel,
   RevealObserver,
   ServicesAccordion,
   WorkStack,
@@ -87,15 +88,7 @@ export default function Home() {
             </div>
             <p className="lead reveal">{about.text}</p>
           </div>
-          <div className="marquee about-marquee">
-            <div className="marquee-track">
-              {[...about.images, ...about.images].map((img, i) => (
-                <div className="about-img" key={i}>
-                  <Image src={img.src} alt={i < about.images.length ? img.alt : ""} fill sizes="(max-width: 700px) 70vw, 30vw" />
-                </div>
-              ))}
-            </div>
-          </div>
+          <AboutCarousel images={about.images} />
         </section>
 
         {/* NUMBERS */}
